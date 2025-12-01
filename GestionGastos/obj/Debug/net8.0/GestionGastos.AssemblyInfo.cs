@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GestionGastos")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a1ed0e05d579d62164116e7be504d7c09766be6")]
 [assembly: System.Reflection.AssemblyProductAttribute("GestionGastos")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GestionGastos")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

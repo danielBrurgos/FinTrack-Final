@@ -3,6 +3,9 @@
     ViewData["Title"] = "Mis Presupuestos";
 }
 
+<!-- LIBRERÍA NECESARIA PARA ARRASTRAR (JQUERY UI) -->
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
 @if (TempData["Mensaje"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
@@ -23,7 +26,7 @@
         <h2 class="mb-1 fw-bold">
             <i class="fas fa-calculator me-2" style="color: #93BFC7;"></i>Mis Presupuestos
         </h2>
-        <p class="text-muted mb-0">Administra los límites de gastos por categoría</p>
+        <p class="text-muted mb-0">Arrastra las filas para reordenar tus prioridades</p>
     </div>
     <div>
         <a asp-action="Dashboard" class="btn btn-outline-primary me-2">
@@ -41,19 +44,65 @@
     <div class="card border-0 shadow-lg overflow-hidden">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <!-- LE AGREGAMOS EL ID A LA TABLA -->
+                <table class="table table-hover mb-0" id="tablaPresupuestos">
                     <thead style="background: linear-gradient(135deg, #93BFC7 0%, #6b9fa8 100%); color: white;">
                         <tr>
-                            <th class="px-4 py-3 fw-semibold">Categoría</th>
+                            <th class="px-4 py-3 fw-semibold"><i class="fas fa-grip-vertical me-2"></i>Categoría</th>
                             <th class="px-4 py-3 fw-semibold">Período</th>
                             <th class="px-4 py-3 fw-semibold text-end">Monto Límite</th>
                             <th class="px-4 py-3 fw-semibold text-center">Acciones</th>
                         </tr>
                     </thead>
+                    <!-- IMPORTANTE: ORDENAMOS POR LA COLUMNA 'ORDEN' -->
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.OrderBy(x => x.Orden))
                         {
-                            <partial name="_PresupuestoRow" model="item" />
+                            <!-- AQUI ESTÁ LA MAGIA: data-id y cursor move -->
+                            <tr data-id="@item.id_presupuesto" style="cursor: grab; background-color: #fff; transition: background-color 0.2s;">
+
+                                <td class="px-4 py-3 align-middle">
+                                    <div class="d-flex align-items-center">
+                                        <!-- Icono de agarre -->
+                                        <i class="fas fa-grip-lines text-muted me-3" style="cursor: grab;"></i>
+
+                                        <div class="rounded-circle me-3 shadow-sm"
+                                             style="width: 40px; height: 40px; background: #e0f2f1; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-tag" style="color: #00897b;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">
+                                                @(item.Categoria != null ? item.Categoria.nombre : "Sin Categoría")
+                                            </div>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                # ID: @item.id_presupuesto
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-4 py-3 align-middle">
+                                    <span class="badge rounded-pill text-bg-light border shadow-sm px-3 py-2 text-secondary">
+                                        <i class="far fa-calendar-alt me-2"></i>
+                                        @item.mes @item.anio
+                                    </span>
+                                </td>
+
+                                <td class="px-4 py-3 align-middle text-end">
+                                    <h5 class="mb-0 fw-bold text-dark">@item.montoLimite.ToString("C")</h5>
+                                </td>
+
+                                <td class="px-4 py-3 align-middle text-center">
+                                    <div class="btn-group shadow-sm" role="group">
+                                        <a asp-action="Editar" asp-route-id="@item.id_presupuesto" class="btn btn-sm btn-outline-primary border-end-0">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Eliminar" asp-route-id="@item.id_presupuesto" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
                         }
                     </tbody>
                 </table>
@@ -76,4 +125,49 @@ else
             <i class="fas fa-plus me-2"></i>Crear Primer Presupuesto
         </a>
     </div>
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Verificar si JQuery UI cargó bien
+            if (typeof $.ui === 'undefined') {
+                console.error("jQuery UI no se cargó correctamente.");
+                return;
+            }
+
+            // Inicializar Sortable en el cuerpo de la tabla (tbody)
+            $("#tablaPresupuestos tbody").sortable({
+                // Este 'helper' es VITAL para tablas: mantiene el ancho de las celdas al arrastrar
+                helper: function (e, ui) {
+                    ui.children().each(function () {
+                        $(this).width($(this).width());
+                    });
+                    return ui;
+                },
+                cursor: "grabbing",
+                axis: "y", // Solo permite mover hacia arriba/abajo (no a los lados)
+                opacity: 0.8,
+                update: function (event, ui) {
+                    var ordenIds = $(this).children('tr').map(function () {
+                        return $(this).data("id");
+                    }).get();
+
+                    $.ajax({
+                        url: '/Presupuesto/ActualizarOrden',
+                        type: 'POST',
+                        data: { ids: ordenIds },
+                        success: function () {
+                            console.log("Orden actualizado");
+                        },
+                        error: function () {
+                            alert("Error al guardar el orden.");
+                        }
+                    });
+                }
+            }).disableSelection();
+        });
+    </script>
 }

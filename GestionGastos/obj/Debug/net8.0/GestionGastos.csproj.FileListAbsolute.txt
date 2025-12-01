@@ -605,3 +605,4 @@ C:\Users\danny\source\repos\FinTrack-Daniel\GestionGastos\obj\Debug\net8.0\refin
 C:\Users\danny\source\repos\FinTrack-Daniel\GestionGastos\obj\Debug\net8.0\GestionGastos.pdb
 C:\Users\danny\source\repos\FinTrack-Daniel\GestionGastos\obj\Debug\net8.0\GestionGastos.genruntimeconfig.cache
 C:\Users\danny\source\repos\FinTrack-Daniel\GestionGastos\obj\Debug\net8.0\ref\GestionGastos.dll
+C:\Users\danny\source\repos\FinTrack-Daniel\GestionGastos\obj\Debug\net8.0\GestionGastos.sourcelink.json

@@ -17,6 +17,7 @@ namespace GestionGastos.Repositorios
         {
             using (var connection = new SqlConnection(_connectionString))
             {
+                // Ordenamos PRINCIPALMENTE por la columna 'Orden' ascendente (1, 2, 3...)
                 var sql = @"SELECT 
                                 P.id_presupuesto,
                                 P.id_usuario,
@@ -24,11 +25,12 @@ namespace GestionGastos.Repositorios
                                 P.montoLimite,
                                 P.mes,
                                 P.anio,
+                                P.Orden,
                                 C.nombre AS NombreCategoria
                             FROM Presupuesto P
                             INNER JOIN Categoria C ON P.id_categoria = C.id_categoria
                             WHERE P.id_usuario = @idUsuario
-                            ORDER BY P.anio DESC, P.mes DESC, C.nombre";
+                            ORDER BY P.Orden ASC, P.anio DESC, P.mes DESC";
 
                 return await connection.QueryAsync<Presupuesto>(sql, new { idUsuario });
             }
@@ -45,13 +47,14 @@ namespace GestionGastos.Repositorios
                                 P.montoLimite,
                                 P.mes,
                                 P.anio,
+                                P.Orden,
                                 C.nombre AS NombreCategoria
                             FROM Presupuesto P
                             INNER JOIN Categoria C ON P.id_categoria = C.id_categoria
                             WHERE P.id_usuario = @idUsuario
                                 AND P.mes = @mes
                                 AND P.anio = @anio
-                            ORDER BY C.nombre";
+                            ORDER BY P.Orden ASC";
 
                 return await connection.QueryAsync<Presupuesto>(sql, new { idUsuario, mes, anio });
             }
@@ -76,8 +79,9 @@ namespace GestionGastos.Repositorios
         {
             using (var connection = new SqlConnection(_connectionString))
             {
-                var sql = @"INSERT INTO Presupuesto (id_usuario, id_categoria, montoLimite, mes, anio)
-                           VALUES (@id_usuario, @id_categoria, @montoLimite, @mes, @anio);
+                // Al crear, asignamos Orden 0 por defecto
+                var sql = @"INSERT INTO Presupuesto (id_usuario, id_categoria, montoLimite, mes, anio, Orden)
+                           VALUES (@id_usuario, @id_categoria, @montoLimite, @mes, @anio, 0);
                            SELECT CAST(SCOPE_IDENTITY() as int);";
 
                 return await connection.QuerySingleAsync<int>(sql, presupuesto);
@@ -88,12 +92,14 @@ namespace GestionGastos.Repositorios
         {
             using (var connection = new SqlConnection(_connectionString))
             {
+                // IMPORTANTE: Aquí se actualiza el Orden cuando mueves las filas
                 var sql = @"UPDATE Presupuesto 
-                           SET id_categoria = @id_categoria,
-                               montoLimite = @montoLimite,
-                               mes = @mes,
-                               anio = @anio
-                           WHERE id_presupuesto = @id_presupuesto";
+                            SET id_categoria = @id_categoria,
+                                montoLimite = @montoLimite,
+                                mes = @mes,
+                                anio = @anio,
+                                Orden = @Orden
+                            WHERE id_presupuesto = @id_presupuesto";
 
                 var filasAfectadas = await connection.ExecuteAsync(sql, presupuesto);
                 return filasAfectadas > 0;
@@ -115,12 +121,12 @@ namespace GestionGastos.Repositorios
             using (var connection = new SqlConnection(_connectionString))
             {
                 var sql = @"SELECT COUNT(1) 
-                           FROM Presupuesto 
-                           WHERE id_usuario = @idUsuario 
-                               AND id_categoria = @idCategoria
-                               AND mes = @mes
-                               AND anio = @anio
-                               AND (@idExcluir IS NULL OR id_presupuesto != @idExcluir)";
+                            FROM Presupuesto 
+                            WHERE id_usuario = @idUsuario 
+                                AND id_categoria = @idCategoria
+                                AND mes = @mes
+                                AND anio = @anio
+                                AND (@idExcluir IS NULL OR id_presupuesto != @idExcluir)";
 
                 var count = await connection.QuerySingleAsync<int>(sql,
                     new { idUsuario, idCategoria, mes, anio, idExcluir });
@@ -132,6 +138,7 @@ namespace GestionGastos.Repositorios
         {
             using (var connection = new SqlConnection(_connectionString))
             {
+                // También ordenamos el Dashboard/Resumen por tu orden personalizado
                 var sql = @"SELECT 
                                 P.id_presupuesto,
                                 P.id_usuario,
@@ -139,6 +146,7 @@ namespace GestionGastos.Repositorios
                                 P.montoLimite,
                                 P.mes,
                                 P.anio,
+                                P.Orden,
                                 C.nombre AS NombreCategoria,
                                 ISNULL(SUM(G.monto), 0) AS MontoGastado
                             FROM Presupuesto P
@@ -157,12 +165,12 @@ namespace GestionGastos.Repositorios
                                 P.montoLimite,
                                 P.mes,
                                 P.anio,
+                                P.Orden,
                                 C.nombre
-                            ORDER BY C.nombre";
+                            ORDER BY P.Orden ASC";
 
                 var presupuestos = await connection.QueryAsync<Presupuesto>(sql, new { idUsuario, mes, anio });
 
-                // Calcular porcentaje consumido
                 foreach (var p in presupuestos)
                 {
                     if (p.montoLimite > 0)

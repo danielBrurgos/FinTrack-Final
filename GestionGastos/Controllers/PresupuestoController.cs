@@ -207,5 +207,39 @@ namespace GestionGastos.Controllers
             var cultura = new CultureInfo("es-ES");
             return cultura.DateTimeFormat.GetMonthName(mes);
         }
+        // POST: Presupuesto/ActualizarOrden
+        [HttpPost]
+        public async Task<IActionResult> ActualizarOrden(int[] ids)
+        {
+            try
+            {
+                // Recibimos la lista de IDs en el orden visual nuevo
+                int contador = 1;
+
+                foreach (var idPresupuesto in ids)
+                {
+                    // 1. Buscamos el presupuesto individual usando tu repositorio
+                    var presupuesto = await _repositorioPresupuestos.ObtenerPorId(idPresupuesto);
+
+                    if (presupuesto != null)
+                    {
+                        // 2. Cambiamos su número de orden
+                        presupuesto.Orden = contador;
+
+                        // 3. Guardamos el cambio usando el método Actualizar que ya tienes
+                        await _repositorioPresupuestos.Actualizar(presupuesto);
+
+                        contador++;
+                    }
+                }
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                // En caso de error, devolvemos un fallo al JavaScript
+                return StatusCode(500, $"Error interno: {ex.Message}");
+            }
+        }
     }
+
 }
