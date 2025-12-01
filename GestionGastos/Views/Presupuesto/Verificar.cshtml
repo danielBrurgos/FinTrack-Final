@@ -1,0 +1,81 @@
+﻿@model GestionGastos.Models.PresupuestoViewModel
+@{
+    ViewData["Title"] = "Verificar Presupuesto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="mb-4 text-center text-md-start">
+            <h2 class="fw-bold">
+                <i class="fas fa-search-dollar me-2" style="color: #93BFC7;"></i>
+                Verificar Presupuesto
+            </h2>
+            <p class="text-muted">Consulta el estado actual de tus presupuestos en tiempo real</p>
+        </div>
+
+        <div class="row align-items-stretch">
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-4 text-primary">
+                            <i class="fas fa-filter me-2"></i>Filtros de Búsqueda
+                        </h5>
+
+                        <form asp-action="Verificar" method="post">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="CategoriaId" class="form-label fw-semibold">Categoría</label>
+                                <select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select form-select-lg">
+                                    <option value="">-- Seleccione una Categoría --</option>
+                                </select>
+                                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+                            </div>
+
+                            <div class="row g-2 mb-4">
+                                <div class="col-6">
+                                    <label asp-for="Mes" class="form-label fw-semibold">Mes</label>
+                                    <input asp-for="Mes" type="number" class="form-control" placeholder="Ej: @DateTime.Now.Month" />
+                                    <span asp-validation-for="Mes" class="text-danger"></span>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="Anio" class="form-label fw-semibold">Año</label>
+                                    <input asp-for="Anio" type="number" class="form-control" placeholder="Ej: @DateTime.Now.Year" />
+                                    <span asp-validation-for="Anio" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 btn-lg shadow-sm"
+                                    style="background: linear-gradient(135deg, #93BFC7 0%, #6b9fa8 100%); border: none;">
+                                <i class="fas fa-search me-2"></i>Verificar Estado
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.MostrarResultados)
+            {
+                <div class="col-md-6 mb-4">
+                    <partial name="_ResultadoVerificacion" model="Model" />
+                </div>
+            }
+            else
+            {
+                <div class="col-md-6 mb-4 d-none d-md-block">
+                    <div class="card border-0 shadow-sm h-100 bg-light d-flex align-items-center justify-content-center text-center p-4" style="border-style: dashed !important; border: 2px dashed #dee2e6;">
+                        <div class="text-muted opacity-50">
+                            <i class="fas fa-chart-pie fa-4x mb-3"></i>
+                            <h5>Esperando consulta...</h5>
+                            <p class="small">Selecciona los filtros para ver el detalle</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

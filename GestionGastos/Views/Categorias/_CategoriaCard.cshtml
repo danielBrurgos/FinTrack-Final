@@ -1,0 +1,43 @@
+﻿@model GestionGastos.Models.Categoria
+
+<div class="col-lg-3 col-md-4 col-sm-6 mb-4 categoria-card" data-tipo="@Model.tipo">
+    <div class="card border-0 shadow-sm h-100 hover-lift">
+        <div class="card-body text-center p-4">
+            <div class="mb-3">
+                @if (!string.IsNullOrEmpty(Model.imagen_url))
+                {
+                    <img src="@Model.imagen_url" alt="@Model.nombre" class="rounded-circle shadow-sm"
+                         style="width: 80px; height: 80px; object-fit: cover; border: 3px solid #ABE7B2;"
+                         onerror="this.src='/images/categorias/default.png'">
+                }
+                else
+                {
+                    <div class="rounded-circle mx-auto shadow-sm d-flex align-items-center justify-content-center"
+                         style="width: 80px; height: 80px; background: linear-gradient(135deg, #ABE7B2 0%, #93BFC7 100%);">
+                        <i class="fas fa-tag fa-2x text-white"></i>
+                    </div>
+                }
+            </div>
+
+            <h5 class="fw-bold mb-2">@Model.nombre</h5>
+
+            @if (Model.tipo == "Gasto")
+            {
+                <span class="badge mb-2" style="background-color: #ff7849;"><i class="fas fa-minus-circle me-1"></i>Gasto</span>
+            }
+            else
+            {
+                <span class="badge bg-success mb-2"><i class="fas fa-plus-circle me-1"></i>Ingreso</span>
+            }
+
+            <p class="text-muted small mb-3 @(string.IsNullOrEmpty(Model.descripcion) ? "fst-italic" : "")">
+                @(string.IsNullOrEmpty(Model.descripcion) ? "Sin descripción" : Model.descripcion)
+            </p>
+
+            <div class="d-flex gap-2 justify-content-center">
+                <a asp-action="Editar" asp-route-id="@Model.id_categoria" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                <a asp-action="Eliminar" asp-route-id="@Model.id_categoria" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+            </div>
+        </div>
+    </div>
+</div>

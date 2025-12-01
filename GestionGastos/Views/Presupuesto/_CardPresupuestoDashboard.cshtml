@@ -1,0 +1,83 @@
+﻿@model GestionGastos.Models.Presupuesto
+
+@{
+    var porcentaje = Model.PorcentajeConsumido ?? 0;
+    var disponiblePresupuesto = Model.montoLimite - (Model.MontoGastado ?? 0);
+    var porcentajeBarra = Math.Min(porcentaje, 100); // Limitar barra visual al 100%
+
+    string estadoColor, estadoTexto, estadoIcono;
+
+    if (porcentaje >= 100)
+    {
+        estadoColor = "#E74C3C"; // Rojo
+        estadoTexto = "Excedido";
+        estadoIcono = "fa-exclamation-triangle";
+    }
+    else if (porcentaje >= 80)
+    {
+        estadoColor = "#fbbf24"; // Amarillo/Naranja
+        estadoTexto = "Crítico";
+        estadoIcono = "fa-exclamation-circle";
+    }
+    else if (porcentaje >= 50)
+    {
+        estadoColor = "#3b82f6"; // Azul
+        estadoTexto = "En Progreso";
+        estadoIcono = "fa-info-circle";
+    }
+    else
+    {
+        estadoColor = "#4ade80"; // Verde
+        estadoTexto = "Óptimo";
+        estadoIcono = "fa-check-circle";
+    }
+}
+
+<div class="col-lg-6 mb-4">
+    <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">@Model.NombreCategoria</h5>
+                    <small class="text-muted">
+                        @Model.NombreMes @Model.anio
+                    </small>
+                </div>
+                <span class="badge" style="background-color: @estadoColor;">
+                    <i class="fas @estadoIcono me-1"></i>@estadoTexto
+                </span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-6">
+                    <small class="text-muted d-block">Presupuestado</small>
+                    <strong>@Model.montoLimite.ToString("C")</strong>
+                </div>
+                <div class="col-6 text-end">
+                    <small class="text-muted d-block">Gastado</small>
+                    <strong style="color: #ff7849;">@Model.MontoGastado?.ToString("C")</strong>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <small class="text-muted">Progreso</small>
+                    <small class="fw-bold" style="color: @estadoColor;">@porcentaje.ToString("F1")%</small>
+                </div>
+                <div class="progress" style="height: 12px; background-color: #e9ecef;">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: @porcentajeBarra%; background-color: @estadoColor;"
+                         aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="text-muted">Disponible</span>
+                <span class="fw-bold fs-5" style="color: @(disponiblePresupuesto >= 0 ? "#4ade80" : "#E74C3C");">
+                    @disponiblePresupuesto.ToString("C")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

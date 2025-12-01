@@ -1,0 +1,66 @@
+﻿@model GestionGastos.Models.Presupuesto
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="mb-4">
+    <label asp-for="id_categoria" class="form-label fw-semibold">
+        <i class="fas fa-tag me-2 text-primary"></i>Categoría de Gasto
+    </label>
+    <select asp-for="id_categoria" asp-items="Model.Categorias" class="form-select form-select-lg">
+        <option value="">-- Seleccione una categoría --</option>
+    </select>
+    <span asp-validation-for="id_categoria" class="text-danger"></span>
+    <small class="text-muted d-block mt-2">
+        <i class="fas fa-info-circle me-1"></i>
+        Solo puedes crear un presupuesto por categoría/mes/año
+    </small>
+</div>
+
+<div class="mb-4">
+    <label asp-for="montoLimite" class="form-label fw-semibold">
+        <i class="fas fa-dollar-sign me-2 text-success"></i>Monto Límite
+    </label>
+    <div class="input-group input-group-lg">
+        <span class="input-group-text bg-white">
+            <i class="fas fa-dollar-sign text-success"></i>
+        </span>
+        <input asp-for="montoLimite" type="number" step="0.01" class="form-control" placeholder="0.00" />
+    </div>
+    <span asp-validation-for="montoLimite" class="text-danger"></span>
+    <small class="text-muted d-block mt-2">
+        <i class="fas fa-lightbulb me-1"></i>
+        Este es el máximo que planeas gastar en esta categoría
+    </small>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold">
+        <i class="fas fa-calendar-alt me-2 text-warning"></i>Período
+    </label>
+    <div class="row">
+        <div class="col-md-6">
+            <label asp-for="mes" class="form-label small">Mes</label>
+            <select asp-for="mes" class="form-select">
+                @{
+                    var meses = new string[] { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
+                    for (int i = 0; i < meses.Length; i++)
+                    {
+                        <option value="@(i + 1)">@meses[i]</option>
+                    }
+                }
+            </select>
+            <span asp-validation-for="mes" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="anio" class="form-label small">Año</label>
+            <select asp-for="anio" class="form-select">
+                @for (int i = 2020; i <= 2030; i++)
+                {
+                    <option value="@i">@i</option>
+                }
+            </select>
+            <span asp-validation-for="anio" class="text-danger"></span>
+        </div>
+    </div>
+</div>

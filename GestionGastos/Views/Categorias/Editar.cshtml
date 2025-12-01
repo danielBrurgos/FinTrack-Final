@@ -1,0 +1,38 @@
+﻿@model GestionGastos.Models.Categoria
+@{
+    ViewData["Title"] = "Editar Categoría";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary mb-3"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+            <h2 class="fw-bold"><i class="fas fa-edit me-2" style="color: #93BFC7;"></i>Editar Categoría</h2>
+            <p class="text-muted">Modifica los datos de la categoría existente</p>
+        </div>
+
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <form asp-action="Editar" method="post" enctype="multipart/form-data">
+
+                    <input type="hidden" asp-for="id_categoria" />
+                    <input type="hidden" asp-for="imagen_url" />
+
+                    <partial name="_Formulario" model="Model" />
+
+                    <div class="d-flex gap-3 justify-content-end mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-lg btn-outline-secondary"><i class="fas fa-times me-2"></i>Cancelar</a>
+                        <button type="submit" class="btn btn-lg" style="background: linear-gradient(135deg, #93BFC7 0%, #6b9fa8 100%); color: white; font-weight: 600;">
+                            <i class="fas fa-save me-2"></i>Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ScriptImagen" />
+}

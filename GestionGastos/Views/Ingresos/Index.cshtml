@@ -1,0 +1,147 @@
+﻿@model IEnumerable<GestionGastos.Models.Ingreso>
+@{
+    ViewData["Title"] = "Mis Ingresos";
+}
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1 fw-bold">
+            <i class="fas fa-coins me-2 text-success"></i>Mis Ingresos
+        </h2>
+        <p class="text-muted mb-0">Control de entradas de dinero</p>
+    </div>
+    <a asp-action="Crear" class="btn btn-lg shadow-sm text-white"
+       style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); font-weight: 600;">
+        <i class="fas fa-plus me-2"></i>Nuevo Ingreso
+    </a>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);">
+            <div class="card-body text-white p-3">
+                <small class="opacity-90 d-block mb-1 text-uppercase fw-bold">TOTAL INGRESADO</small>
+                <h3 class="fw-bold mb-0">@Model.Sum(i => i.monto).ToString("C")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle p-3 me-3" style="background: rgba(46, 204, 113, 0.2);">
+                        <i class="fas fa-list-ol fa-2x text-success"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.Count()</h5>
+                        <small class="text-muted">Registros</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle p-3 me-3" style="background: rgba(52, 152, 219, 0.2);">
+                        <i class="fas fa-chart-line fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                        @{
+                            var prom = Model.Any() ? Model.Average(i => i.monto) : 0;
+                        }
+                        <h5 class="mb-0 fw-bold">@prom.ToString("C")</h5>
+                        <small class="text-muted">Promedio</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+@if (Model != null && Model.Any())
+{
+    <div class="card border-0 shadow-lg">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="text-white" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);">
+                        <tr>
+                            <th class="px-4 py-3">Fecha</th>
+                            <th class="px-4 py-3">Categoría</th>
+                            <th class="px-4 py-3">Descripción</th>
+                            <th class="px-4 py-3 text-end">Monto</th>
+                            <th class="px-4 py-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle me-3"
+                                             style="width: 40px; height: 40px; background: rgba(46, 204, 113, 0.2); display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-calendar-check text-success"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">
+                                                @item.fechaIngreso.ToString("dd/MM/yyyy")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="badge bg-success bg-opacity-75 p-2">
+                                        <i class="fas fa-tag me-1"></i>
+                                        @(item.Categoria != null ? item.Categoria.nombre : "Sin categoría")
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-muted">
+                                    @(string.IsNullOrEmpty(item.descripcion) ? "Sin descripción" : item.descripcion)
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <span class="fw-bold fs-5 text-success">
+                                        + @item.monto.ToString("C")
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <div class="btn-group shadow-sm">
+                                        <a asp-action="Editar" asp-route-id="@item.id_ingreso" class="btn btn-sm btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Eliminar" asp-route-id="@item.id_ingreso" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-piggy-bank fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No hay ingresos registrados</h4>
+        <a asp-action="Crear" class="btn btn-success btn-lg mt-3">
+            <i class="fas fa-plus me-2"></i>Registrar Primer Ingreso
+        </a>
+    </div>
+}

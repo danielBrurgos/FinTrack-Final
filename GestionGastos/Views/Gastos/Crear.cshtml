@@ -1,0 +1,46 @@
+﻿@model GestionGastos.Models.GastoCreacionViewModel
+@{
+    ViewData["Title"] = "Registrar Gasto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary mb-3">
+                <i class="fas fa-arrow-left me-2"></i>Volver
+            </a>
+            <h2 class="fw-bold">
+                <i class="fas fa-plus-circle me-2" style="color: #E74C3C;"></i>
+                Registrar Nuevo Gasto
+            </h2>
+            <p class="text-muted">Registra tus salidas de dinero para mantener el control</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <form asp-action="Crear" method="post">
+
+                    @* AQUÍ LLAMAMOS A LA VISTA PARCIAL *@
+                    <partial name="_FormularioGasto" model="Model" />
+
+                    <!-- Botones -->
+                    <div class="d-flex gap-3 justify-content-end mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-lg btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-lg text-white"
+                                style="background: linear-gradient(135deg, #E74C3C 0%, #c0392b 100%); font-weight: 600;">
+                            <i class="fas fa-save me-2"></i>Registrar Gasto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

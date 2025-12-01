@@ -1,0 +1,197 @@
+﻿@model IEnumerable<GestionGastos.Models.Gasto>
+@{
+    ViewData["Title"] = "Mis Gastos";
+}
+
+<!-- Mensajes de Alerta (Éxito o Error) -->
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Encabezado Principal -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1 fw-bold">
+            <i class="fas fa-receipt me-2 text-danger"></i>Mis Gastos
+        </h2>
+        <p class="text-muted mb-0">Administra y controla todas tus salidas de dinero</p>
+    </div>
+    <a asp-action="Crear" class="btn btn-lg shadow-sm text-white"
+       style="background: linear-gradient(135deg, #E74C3C 0%, #c0392b 100%); font-weight: 600;">
+        <i class="fas fa-plus me-2"></i>Nuevo Gasto
+    </a>
+</div>
+
+<!-- Tarjetas de Resumen (Estadísticas Rápidas) -->
+<div class="row mb-4">
+    <!-- Tarjeta 1: Total Gastado -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #E74C3C 0%, #c0392b 100%);">
+            <div class="card-body text-white p-3">
+                <small class="opacity-90 d-block mb-1 fw-bold text-uppercase">TOTAL GASTADO</small>
+                <h3 class="fw-bold mb-0">@Model.Sum(g => g.Monto).ToString("C")</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 2: Cantidad de Registros -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="rounded-circle p-3 me-3" style="background: rgba(231, 76, 60, 0.2);">
+                    <i class="fas fa-list fa-2x text-danger"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">@Model.Count()</h5>
+                    <small class="text-muted">Registros Totales</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 3: Promedio -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="rounded-circle p-3 me-3" style="background: rgba(255, 120, 73, 0.2);">
+                    <i class="fas fa-chart-line fa-2x" style="color: #ff7849;"></i>
+                </div>
+                <div>
+                    @{
+                        var prom = Model.Any() ? Model.Average(g => g.Monto) : 0;
+                    }
+                    <h5 class="mb-0 fw-bold">@prom.ToString("C")</h5>
+                    <small class="text-muted">Gasto Promedio</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Datos -->
+@if (Model != null && Model.Any())
+{
+    <div class="card border-0 shadow-lg">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="text-white" style="background: linear-gradient(135deg, #E74C3C 0%, #c0392b 100%);">
+                        <tr>
+                            <th class="px-4 py-3">Fecha</th>
+                            <th class="px-4 py-3">Categoría</th>
+                            <th class="px-4 py-3">Descripción</th>
+                            <th class="px-4 py-3">Método</th>
+                            <th class="px-4 py-3 text-end">Monto</th>
+                            <th class="px-4 py-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <!-- Columna Fecha -->
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle me-2"
+                                             style="width: 35px; height: 35px; background: rgba(231, 76, 60, 0.1); display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-calendar-alt text-danger small"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">@item.fechaGasto.ToString("dd/MM/yyyy")</div>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                @item.fechaGasto.ToString("dddd", new System.Globalization.CultureInfo("es-ES"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Columna Categoría -->
+                                <td class="px-4 py-3">
+                                    <span class="badge" style="background-color: #E74C3C; font-weight: normal;">
+                                        @(item.NombreCategoria ?? "Sin categoría")
+                                    </span>
+                                </td>
+
+                                <!-- Columna Descripción -->
+                                <td class="px-4 py-3 text-muted">
+                                    @(string.IsNullOrEmpty(item.Descripcion) ? "Sin descripción" : item.Descripcion)
+                                </td>
+
+                                <!-- Columna Método -->
+                                <td class="px-4 py-3">
+                                    @if (!string.IsNullOrEmpty(item.MetodoPago))
+                                    {
+                                        <span class="badge bg-secondary text-white">
+                                            <i class="fas fa-credit-card me-1"></i>@item.MetodoPago
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">--</span>
+                                    }
+                                </td>
+
+                                <!-- Columna Monto -->
+                                <td class="px-4 py-3 text-end fw-bold text-danger">
+                                    - @item.Monto.ToString("C")
+                                </td>
+
+                                <!-- Columna Acciones -->
+                                <td class="px-4 py-3 text-center">
+                                    <div class="btn-group shadow-sm" role="group">
+                                        <a asp-action="Editar" asp-route-id="@item.id_gasto"
+                                           class="btn btn-sm btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Eliminar" asp-route-id="@item.id_gasto"
+                                           class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <!-- Pie de Tabla con Total -->
+                    <tfoot style="background-color: #f8fafc;">
+                        <tr>
+                            <td colspan="4" class="px-4 py-3 fw-bold text-end text-muted">TOTAL LISTADO:</td>
+                            <td class="px-4 py-3 text-end">
+                                <span class="fw-bold fs-5 text-danger">
+                                    @Model.Sum(g => g.Monto).ToString("C")
+                                </span>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Estado Vacío -->
+    <div class="text-center py-5">
+        <div class="mb-3 text-muted opacity-50">
+            <i class="fas fa-receipt fa-4x"></i>
+        </div>
+        <h4 class="text-muted fw-bold">No hay gastos registrados</h4>
+        <p class="text-muted mb-4">Comienza registrando tus salidas de dinero para verlas aquí.</p>
+        <a asp-action="Crear" class="btn btn-danger btn-lg shadow-sm">
+            <i class="fas fa-plus me-2"></i>Registrar Primer Gasto
+        </a>
+    </div>
+}
